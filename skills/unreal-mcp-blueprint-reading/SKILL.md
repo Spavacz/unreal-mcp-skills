@@ -9,15 +9,19 @@ Verified in UE 5.8.4 with the EditorToolset MCP server.
 
 Some "read" tools in `BlueprintTools` write to the graph: `get_node_type_pins` spawns a real
 node in the graph and removes it, and `read_graph_dsl` does the same on a graph that has
-nodes. The graph ends unchanged but the package is marked dirty, so the editor asks the user
-to save and to check the asset out of source control.
+nodes. `find_node_types` marks the Blueprint it is called on, but only on its first call in an
+editor session, when it builds its node type cache; later calls leave assets alone. The graph
+ends unchanged but the package is marked dirty, so the editor asks the user to save and to
+check the asset out of source control.
 
-- When only reading, use `find_nodes`, `get_node_infos`, `get_connected_subgraph` and
-  `find_node_types`; they do not touch the asset.
+- When only reading, use `find_nodes`, `get_node_infos` and `get_connected_subgraph`; they do
+  not touch the asset.
 - Use `get_node_type_pins` and `read_graph_dsl` only on a Blueprint you are about to edit
-  anyway.
+  anyway, and make the first `find_node_types` call of an editor session on such a Blueprint
+  too.
 - `AssetTools.is_dirty` tells whether an asset is marked. If you dirtied an asset you did not
   mean to change, tell the user and ask them not to save it.
 
 After an engine update, recheck which tools dirty: save a scratch Blueprint, call the tool,
-then `is_dirty`.
+then `is_dirty`. Check `find_node_types` right after an editor restart, before any other call
+to it.
